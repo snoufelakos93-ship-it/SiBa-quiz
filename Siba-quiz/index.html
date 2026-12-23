@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Si-Ba Quiz | Σιτεμένα Μπανιερό - 2026 Edition</title>
+  <style>
+    :root {
+      --bg1: #12092c;
+      --bg3: #09132d;
+      --card: rgba(24, 17, 56, 0.92);
+      --card-inner: rgba(13, 9, 36, 0.86);
+      --border: rgba(167, 139, 250, 0.28);
+      --accent: #fbbf24;
+      --cyan: #22d3ee;
+      --bad: #f43f5e;
+      --text: #f8fafc;
+      --muted: #b6b8d6;
+      --optA: #e11d48;
+      --optB: #2563eb;
+      --optC: #d97706;
+      --optD: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(236, 72, 153, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 50% 0%, #3b1d7a 0%, var(--bg1) 52%, var(--bg3) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.58), 0 0 42px rgba(139, 92, 246, 0.2);
+      align-self: flex-start;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+    .brand { width: 100%; }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 10vw, 5.2rem);
+      font-weight: 900;
+      line-height: 0.98;
+      background: linear-gradient(90deg, #fbbf24 0%, #f472b6 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 28px rgba(236, 72, 153, 0.42));
+    }
+    .brand .sub-mega {
+      margin: 8px 0 0;
+      font-size: clamp(1.35rem, 4.2vw, 2.2rem);
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row-center { justify-content: center; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    button {
+      border: none; border-radius: 13px; padding: 12px 16px; font-size: 0.98rem; font-weight: 800;
+      cursor: pointer; color: var(--text); background: rgba(99, 102, 241, 0.28);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+    }
+    button:hover { filter: brightness(1.12); }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; border: none; }
+    .btn-ok { background: linear-gradient(135deg, #10b981, #06b6d4); color: #042f2e; border: none; }
+    .btn-bad { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; border: none; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; border: none; }
+    .btn-purple { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; border: none; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 10px; }
+    input, textarea, select {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.35); background: rgba(15, 11, 38, 0.9);
+      color: var(--text); font-size: 0.96rem; font-family: inherit;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800; background: rgba(15, 11, 38, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan);
+    }
+    .panel { background: var(--card-inner); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .hero {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.2), rgba(34, 211, 238, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 22px; padding: 26px 20px; margin-bottom: 14px;
+    }
+    .hero h2 { margin: 14px 0 10px; font-size: clamp(2.1rem, 7.5vw, 3.8rem); font-weight: 900; line-height: 1.04; color: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; text-align: left; }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: rgba(15, 11, 38, 0.72); border: 1px solid var(--border); border-radius: 14px; padding: 11px; }
+    .stat-box small { display: block; color: var(--muted); font-size: 0.76rem; }
+    .stat-box strong { font-size: 1.12rem; color: var(--accent); }
+    .hidden { display: none !important; }
+    .question-text { font-size: 1.3rem; font-weight: 800; line-height: 1.4; margin: 10px 0 14px; color: #fff; }
+    .progress-wrap { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
+    .progress-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #22d3ee); will-change: width; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-btn { text-align: left; padding: 16px 14px; font-size: 1.02rem; font-weight: 800; border-radius: 14px; border: 3px solid transparent; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .opt-0 { background: var(--optA); } .opt-1 { background: var(--optB); } .opt-2 { background: var(--optC); } .opt-3 { background: var(--optD); }
+    .opt-tag { background: rgba(0, 0, 0, 0.28); padding: 4px 10px; border-radius: 8px; }
+    .opt-btn.selected { border-color: #fff; }
+    .opt-btn.correct { background: linear-gradient(135deg, #10b981, #059669) !important; border-color: #a7f3d0 !important; }
+    .opt-btn.wrong { opacity: 0.45; }
+    .buzzer-btn { width: 100%; padding: 38px 20px; font-size: 1.7rem; font-weight: 900; border-radius: 22px; background: radial-gradient(circle, #ff477e 0%, #c9184a 100%); color: #fff; border: 4px solid #ffb3c6; }
+    .buzzer-btn:disabled { background: #334155; border-color: #475569; color: #94a3b8; }
+    .timer { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px; }
+    .player-card { background: rgba(99, 102, 241, 0.16); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .player-card.top1 { background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(236, 72, 153, 0.2)); border-color: var(--accent); }
+    .standby-pill { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: rgba(34, 211, 238, 0.16); color: var(--cyan); font-weight: 800; }
+    .player-meta { display: flex; flex-direction: column; min-width: 0; }
+    .player-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .player-meta small { color: var(--cyan); font-size: 0.75rem; }
+    .score { color: var(--accent); font-weight: 900; }
+    .q-item { border: 1px solid var(--border); background: rgba(99, 102, 241, 0.12); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .warn { color: #fbbf24; font-size: 0.85rem; font-weight: 700; }
+    .speed-banner { margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.42); font-weight: 800; }
+    .lb-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .lb-table th, .lb-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(167, 139, 250, 0.18); }
+    .lb-table th { color: var(--cyan); font-size: 0.8rem; }
+    .status-ok { color: #34d399; font-weight: 800; }
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 16px; border-radius: 16px; background: rgba(15, 11, 38, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35); text-align: center;
+    }
+    .qr-holder {
+      background: #fff; padding: 12px; border-radius: 12px;
+      min-width: 212px; min-height: 212px; display: flex; align-items: center; justify-content: center;
+    }
+    .invite-url {
+      width: 100%; font-size: 0.82rem; color: var(--cyan); word-break: break-all;
+      background: rgba(9, 19, 45, 0.9); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Σιτεμένα Μπανιερό</h1>
+        <div class="sub-mega">Si-Ba Quiz • 2026 Edition</div>
+      </div>
+      <div class="row row-center">
+        <button class="btn-sm" id="soundToggle" onclick="toggleSound()">🔊 Ήχος: Ναι</button>
+        <button class="btn-sm" onclick="goHome()">🏠 Αρχική</button>
+      </div>
+    </header>
+
+    <section id="view-home">
+      <div class="hero">
+        <div class="badge">✨ 2026 Edition</div>
+        <h2>Σιτεμένα Μπανιερό</h2>
+        <p class="muted" style="margin:0 auto; max-width:580px;">
+          Φτιάξε νέο δωμάτιο παιχνιδιού, μάζεψε παίκτες σε standby και τρέξε αυτόματη ροή ανά ερώτηση με μπόνους ταχύτητας Blin-Blon.
+        </p>
+        <div class="stats-grid">
+          <div class="stat-box"><small>Δωμάτιο</small><strong id="homeRoomTitle">Si-Ba Arena</strong></div>
+          <div class="stat-box"><small>Κωδικός</small><strong id="homeRoomCode">SIBA</strong></div>
+          <div class="stat-box"><small>Standby Παίκτες</small><strong id="homeCount">0/20</strong></div>
+          <div class="stat-box"><small>Ερωτήσεις</small><strong id="homeQCount">2</strong></div>
+        </div>
+        <div class="row row-center" style="margin-top:18px;">
+          <button class="btn-primary" onclick="openCreateGame()">✨ Δημιουργία Παιχνιδιού</button>
+          <button class="btn-ok" onclick="openHost()">👑 Κονσόλα Host</button>
+          <button class="btn-blue" onclick="openJoin()">📱 Είσοδος Παίκτη</button>
+          <button class="btn-purple" onclick="openManager()">📝 Ερωτήσεις</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <strong>⏳ Λίστα Αναμονής (Standby)</strong>
+          <span class="badge" id="homePhaseBadge">Κατάσταση: Αναμονή</span>
+        </div>
+        <div id="homeStandbyList" class="player-list"></div>
+      </div>
+    </section>
+
+    <section id="view-create" class="hidden">
+      <div class="panel col">
+        <h2 style="margin:0; text-align:center;">✨ Δημιουργία Νέου Παιχνιδιού</h2>
+        <label class="muted">Τίτλος Παιχνιδιού</label>
+        <input id="createTitle" value="Σιτεμένα Μπανιερό - 2026 Edition" maxlength="50" />
+        <label class="muted">Κωδικός Δωματίου</label>
+        <input id="createCode" value="SIBA" maxlength="10" style="text-transform:uppercase;" oninput="refreshCreateQR()" />
+        <label class="muted">Δημόσιο URL (ή IP τοπικού δικτύου για κινητά)</label>
+        <input id="createBaseUrl" placeholder="π.χ. https://username.github.io/siba-quiz.html" oninput="refreshCreateQR()" />
+        <div id="createUrlWarn" class="warn"></div>
+        <label class="muted">Καθαρισμός προηγούμενων παικτών/σκορ;</label>
+        <select id="createResetPlayers">
+          <option value="yes">Ναι — Νέο καθαρό lobby</option>
+          <option value="no">Όχι — Κράτα όσους είναι ήδη στη λίστα</option>
+        </select>
+
+        <div class="qr-box">
+          <strong>📷 QR Code Εισόδου Παίκτη</strong>
+          <div id="createQrHolder" class="qr-holder"></div>
+          <div id="createInviteUrl" class="invite-url"></div>
+          <button type="button" class="btn-sm btn-blue" onclick="copyInviteUrl('createInviteUrl')">📋 Αντιγραφή Link</button>
+        </div>
+
+        <div id="createFeedback" class="status-ok"></div>
+        <button class="btn-primary" onclick="createNewGame()">🚀 Δημιουργία & Άνοιγμα Host</button>
+      </div>
+    </section>
+
+    <section id="view-join" class="hidden">
+      <div class="panel col">
+        <h2 style="margin:0 0 6px; text-align:center;">📱 Είσοδος ως Παίκτης</h2>
+        <label class="muted">Όνομα / Παρατσούκλι</label>
+        <input id="joinName" maxlength="20" placeholder="π.χ. Κώστας" />
+        <label class="muted">Κωδικός Δωματίου</label>
+        <input id="joinRoom" value="SIBA" maxlength="10" style="text-transform:uppercase;" />
+        <div id="joinError" style="color:var(--bad); font-weight:800; min-height:20px;"></div>
+        <button class="btn-primary" onclick="joinGame()">🚀 Μπες στη Λίστα Αναμονής</button>
+      </div>
+    </section>
+
+    <section id="view-host" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div class="row">
+            <span class="badge"><strong id="hostRoomTitle">Si-Ba Arena</strong></span>
+            <span class="badge">Κωδικός: <strong id="hostRoomCode">SIBA</strong></span>
+            <span class="badge">Παίκτες: <strong id="hostPlayerCount">0/20</strong></span>
+            <span class="badge" id="hostAutoBadge">Αυτόματο: Ανενεργό</span>
+          </div>
+          <span class="timer" id="hostTimer">⏱ --</span>
+        </div>
+
+        <div class="progress-wrap"><div id="hostProgressBar" class="progress-bar"></div></div>
+        <div id="hostSpeedBanner" class="speed-banner hidden"></div>
+
+        <div id="hostQuestionBox" class="panel" style="background:rgba(30,22,68,0.85);">
+          <div class="muted" id="hostQMeta">Ερώτηση 1</div>
+          <div class="question-text" id="hostQText">Πάτησε «▶️ Αυτόματη Έναρξη» για να ξεκινήσει το παιχνίδι!</div>
+          <div id="hostOptions" class="options-grid"></div>
+        </div>
+
+        <div id="hostBuzzerAlert" class="panel hidden" style="border-color:var(--accent); background:rgba(251,191,36,0.16);">
+          <strong style="font-size:1.2rem;">🔔 ΠΑΤΗΣΕ ΠΡΩΤΟΣ: <span id="hostWinnerName">-</span></strong>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn-ok btn-sm" onclick="awardBuzzer(true)">✅ Σωστό (+120)</button>
+            <button class="btn-bad btn-sm" onclick="awardBuzzer(false)">❌ Λάθος (Ξεκλείδωμα)</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn-primary" onclick="hostStartAutoGame()">▶️ Αυτόματη Έναρξη</button>
+          <button class="btn-sm" id="btnTogglePause" onclick="hostTogglePause()">⏸️ Παύση</button>
+          <button class="btn-ok btn-sm" onclick="hostRevealAnswer()">👁️ Αποκάλυψη Τώρα</button>
+          <button class="btn-blue btn-sm" onclick="hostNextQuestionManual()">⏭️ Επόμενη</button>
+          <button class="btn-bad btn-sm" onclick="openCreateGame()">🆕 Νέο Παιχνίδι</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="qr-box">
+          <strong>📷 QR Σύνδεσης Παίκτη — Κωδικός <span id="hostQrCodeLabel">SIBA</span></strong>
+          <div id="hostQrHolder" class="qr-holder"></div>
+          <div id="hostInviteUrl" class="invite-url"></div>
+          <div id="hostUrlWarn" class="warn"></div>
+          <button type="button" class="btn-sm btn-blue" onclick="copyInviteUrl('hostInviteUrl')">📋 Αντιγραφή Link</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <strong>🏆 Ζωντανή Βαθμολογία Παικτών</strong>
+          <button class="btn-sm" onclick="addDemoPlayer()">+ Δοκιμαστικός Παίκτης</button>
+        </div>
+        <div id="hostPlayers" class="player-list"></div>
+        <div id="hostLiveBoard"></div>
+      </div>
+    </section>
+
+    <section id="view-player" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;">
+          <span class="badge">👤 <strong id="pNameDisplay">-</strong></span>
+          <span class="badge">⭐ <strong id="pScoreDisplay">0</strong> πόντοι</span>
+          <span class="timer" id="pTimer">⏱ --</span>
+        </div>
+        <div class="progress-wrap" style="margin-top:10px; margin-bottom:2px;"><div id="pProgressBar" class="progress-bar"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="muted" id="pMeta">Standby — Αναμονή από τον Host...</div>
+        <div class="question-text" id="pQuestionText">Είσαι στη λίστα αναμονής. Μόλις ξεκινήσει το παιχνίδι, οι ερωτήσεις θα εμφανίζονται εδώ αυτόματα.</div>
+        <div id="pOptions" class="options-grid"></div>
+        <div id="pBuzzerWrap" class="hidden" style="margin-top:14px;">
+          <button id="pBuzzerBtn" class="buzzer-btn" onclick="pressBuzzer()">🔔 ΜΠΛΙΝ ΜΠΛΟΝ!</button>
+        </div>
+        <div id="pFeedback" style="margin-top:14px; font-weight:800; font-size:1.1rem; text-align:center;"></div>
+      </div>
+
+      <div class="panel">
+        <strong>🏆 Ζωντανή Βαθμολογία Παικτών</strong>
+        <div id="pLiveBoard"></div>
+      </div>
+    </section>
+
+    <section id="view-manager" class="hidden">
+      <div class="panel col">
+        <h2 style="margin:0; text-align:center;">📝 Διαχείριση Ερωτήσεων</h2>
+        <select id="mType" onchange="toggleManagerOptions()">
+          <option value="mcq">Πολλαπλής Επιλογής (A/B/C/D)</option>
+          <option value="buzzer">Μπλιν-Μπλον (Buzzer)</option>
+        </select>
+        <textarea id="mQuestion" rows="2" placeholder="Γράψε την ερώτηση..."></textarea>
+        <div id="mMcqFields" class="col">
+          <input id="mOpt0" placeholder="Επιλογή A" />
+          <input id="mOpt1" placeholder="Επιλογή B" />
+          <input id="mOpt2" placeholder="Επιλογή C" />
+          <input id="mOpt3" placeholder="Επιλογή D" />
+          <select id="mCorrect">
+            <option value="0">Σωστή: A</option><option value="1">Σωστή: B</option><option value="2">Σωστή: C</option><option value="3">Σωστή: D</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="addQuestion()">+ Προσθήκη Ερώτησης</button>
+      </div>
+      <div class="panel">
+        <strong>Ερωτήσεις (<span id="mCount">0</span>)</strong>
+        <div id="mList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MAX_PLAYERS = 20, QUESTION_DURATION = 20, REVEAL_DURATION = 4, WAIT_DURATION = 5;
+    const STORAGE_KEY = 'siba_quiz_state_2026_v5', QUESTIONS_KEY = 'siba_quiz_questions_2026_v5', BASE_URL_KEY = 'siba_quiz_base_url_2026';
+    let soundEnabled = true, me = null, audioCtx = null, lastTickSec = -1;
+    let cachedState = null, lastStateJson = '', lastRenderSig = '', lastQrText = { create: '', host: '' };
+
+    const DEFAULT_QUESTIONS = [
+      { type: 'mcq', question: 'Τι T-shirt φόραγε ο Σπύρος Ιωάννου στο Δημοτικό, επιδεικνύοντας την αλητεία του στους συνομήλικούς του;', options: ['Phat Farm', 'Wu wear', 'Fu Bu', 'Tricoteen'], correctIndex: 2 },
+      { type: 'buzzer', question: 'Μπλιν-Μπλον γύρος: Ποιος θυμάται πρώτος μια επική ατάκα από τα Σιτεμένα Μπανιερό;', options: [], correctIndex: 0 }
+    ];
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderRealQR(holderId, key, text) {
+      const holder = document.getElementById(holderId);
+      if (!holder) return;
+      if (lastQrText[key] === text && holder.childElementCount > 0) return;
+      lastQrText[key] = text;
+      holder.innerHTML = '';
+      if (typeof window.QRCode === 'function') {
+        new QRCode(holder, { text, width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        const img = document.createElement('img');
+        img.width = 196;
+        img.height = 196;
+        img.alt = 'QR Code';
+        img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=196x196&data=' + encodeURIComponent(text);
+        holder.appendChild(img);
+      }
+    }
+
+    function buildInviteUrl(code, customBase = '') {
+      const cleanCode = (code || 'SIBA').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'SIBA';
+      const isFile = location.protocol === 'file:';
+      const savedBase = (localStorage.getItem(BASE_URL_KEY) || '').trim();
+      const base = (customBase || savedBase || (!isFile ? (location.origin + location.pathname) : 'https://example.invalid/siba-quiz.html')).trim();
+      const warnText = isFile && !customBase && !savedBase
+        ? '⚠️ Ανοίχτηκε τοπικά (file://). Για να ανοίγει από κινητό, βάλε δημόσιο HTTPS URL ή τοπικό IP.'
+        : '';
+      const url = `${base}${base.includes('?') ? '&' : '?'}room=${encodeURIComponent(cleanCode)}&join=1`;
+      return { url, warnText };
+    }
+
+    function refreshCreateQR() {
+      const code = document.getElementById('createCode').value;
+      const base = document.getElementById('createBaseUrl').value.trim();
+      if (base) localStorage.setItem(BASE_URL_KEY, base);
+      const { url, warnText } = buildInviteUrl(code, base);
+      document.getElementById('createUrlWarn').textContent = warnText;
+      document.getElementById('createInviteUrl').textContent = url;
+      renderRealQR('createQrHolder', 'create', url);
+    }
+    function copyInviteUrl(elId) { const txt = document.getElementById(elId).textContent; if (navigator.clipboard?.writeText && txt.startsWith('http')) navigator.clipboard.writeText(txt).catch(()=>{}); sfxClick(); }
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; } catch { return null; }
+    }
+    function playTone(freq, startOffset, duration, type = 'sine', volume = 0.14, endFreq = null) {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const t0 = ctx.currentTime + startOffset, osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + duration);
+      gain.gain.setValueAtTime(0.001, t0); gain.gain.linearRampToValueAtTime(volume, t0 + 0.015); gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + duration + 0.02);
+    }
+    const sfxFirstStart = () => { playTone(440,0,0.11,'triangle',0.14); playTone(554.37,0.09,0.11,'triangle',0.14); playTone(659.25,0.18,0.22,'triangle',0.16); };
+    const sfxNextQuestionSoft = () => playTone(260,0,0.22,'sine',0.06,420);
+    const sfxClick = () => playTone(520,0,0.07,'sine',0.12,780);
+    const sfxJoin = () => { playTone(523.25,0,0.09,'sine',0.12); playTone(783.99,0.08,0.16,'sine',0.14); };
+    const sfxTick = (u=false) => playTone(u?980:660,0,0.055,u?'square':'triangle',u?0.09:0.07);
+    const sfxBuzzer = () => { playTone(880,0,0.14,'square',0.15); playTone(1174.66,0.12,0.24,'square',0.16); };
+    const sfxCorrect = () => { playTone(523.25,0,0.12,'triangle',0.15); playTone(659.25,0.1,0.12,'triangle',0.15); playTone(783.99,0.2,0.14,'triangle',0.16); playTone(1046.5,0.31,0.32,'triangle',0.18); };
+    const sfxWrong = () => { playTone(300,0,0.2,'sawtooth',0.13,210); playTone(210,0.18,0.28,'sawtooth',0.13,130); };
+    const sfxFanfare = () => { playTone(523.25,0,0.14,'triangle',0.16); playTone(659.25,0.14,0.14,'triangle',0.16); playTone(783.99,0.28,0.14,'triangle',0.16); playTone(1046.5,0.42,0.48,'triangle',0.2); };
+    function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Ήχος: Ναι' : '🔇 Ήχος: Όχι'; if (soundEnabled) sfxClick(); }
+
+    function loadQuestions() { try { const r = localStorage.getItem(QUESTIONS_KEY); if (r) { const p = JSON.parse(r); if (Array.isArray(p) && p.length) return p; } } catch {} return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)); }
+    function saveQuestions(qs) { localStorage.setItem(QUESTIONS_KEY, JSON.stringify(qs)); lastRenderSig = ''; }
+
+    function defaultState() {
+      return { roomTitle: 'Σιτεμένα Μπανιερό - 2026 Edition', roomCode: 'SIBA', players: {}, currentIndex: 0, phase: 'lobby', autoMode: false, paused: false, phaseStartedAt: 0, questionStartAt: 0, answers: {}, buzzerWinnerId: null, fastestInfo: '' };
+    }
+    function loadState(force = false) {
+      if (!force && cachedState) return cachedState;
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) { lastStateJson = r; cachedState = JSON.parse(r); return cachedState; } } catch {}
+      cachedState = defaultState(); lastStateJson = JSON.stringify(cachedState); return cachedState;
+    }
+    function saveState(st) {
+      const json = JSON.stringify(st);
+      if (json === lastStateJson) return;
+      lastStateJson = json; cachedState = st; lastRenderSig = '';
+      localStorage.setItem(STORAGE_KEY, json);
+      if (ch) ch.postMessage(1);
+    }
+
+    const ch = ('BroadcastChannel' in window) ? new BroadcastChannel(STORAGE_KEY) : null;
+    if (ch) ch.onmessage = () => { loadState(true); lastRenderSig = ''; };
+    window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY || e.key === QUESTIONS_KEY) { loadState(true); lastRenderSig = ''; } });
+
+    function activeView() {
+      for (const v of ['home','create','join','host','player','manager']) if (!document.getElementById('view-'+v).classList.contains('hidden')) return v;
+      return 'home';
+    }
+    function showView(name) { ['home','create','join','host','player','manager'].forEach(v => document.getElementById('view-'+v).classList.toggle('hidden', v!==name)); lastRenderSig = ''; renderCurrentView(); }
+    function goHome() { sfxClick(); showView('home'); }
+    function openCreateGame() { const st = loadState(); document.getElementById('createTitle').value = st.roomTitle || 'Σιτεμένα Μπανιερό - 2026 Edition'; document.getElementById('createCode').value = st.roomCode || 'SIBA'; document.getElementById('createBaseUrl').value = localStorage.getItem(BASE_URL_KEY) || ''; document.getElementById('createFeedback').textContent = ''; refreshCreateQR(); sfxClick(); showView('create'); }
+    function openHost() { sfxClick(); showView('host'); }
+    function openJoin() { const st = loadState(); document.getElementById('joinRoom').value = st.roomCode || 'SIBA'; sfxClick(); showView('join'); }
+    function openManager() { sfxClick(); showView('manager'); renderManager(); }
+
+    function createNewGame() {
+      const title = document.getElementById('createTitle').value.trim() || 'Σιτεμένα Μπανιερό - 2026 Edition';
+      const code = (document.getElementById('createCode').value.trim().toUpperCase() || 'SIBA').replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'SIBA';
+      const base = document.getElementById('createBaseUrl').value.trim();
+      if (base) localStorage.setItem(BASE_URL_KEY, base);
+      const resetPlayers = document.getElementById('createResetPlayers').value === 'yes';
+      const st = { ...loadState(), roomTitle: title, roomCode: code, currentIndex: 0, phase: 'lobby', autoMode: false, paused: false, phaseStartedAt: 0, questionStartAt: 0, answers: {}, buzzerWinnerId: null, fastestInfo: '', players: resetPlayers ? {} : { ...loadState().players } };
+      if (resetPlayers) me = null;
+      else Object.values(st.players).forEach(p => { p.score = 0; p.lastGain = 0; p.lastTimeSec = null; });
+      saveState(st); sfxJoin(); document.getElementById('createFeedback').textContent = `Δημιουργήθηκε το δωμάτιο ${code}!`; showView('host');
+    }
+
+    function joinGame() {
+      const name = document.getElementById('joinName').value.trim(), room = document.getElementById('joinRoom').value.trim().toUpperCase(), err = document.getElementById('joinError');
+      err.textContent = '';
+      if (!name) { err.textContent = 'Γράψε πρώτα το όνομά σου.'; sfxWrong(); return; }
+      const st = { ...loadState(), players: { ...loadState().players } };
+      if (room !== st.roomCode) { err.textContent = 'Λάθος κωδικός δωματίου (' + st.roomCode + ').'; sfxWrong(); return; }
+      const existingId = Object.keys(st.players).find(id => st.players[id].name.toLowerCase() === name.toLowerCase());
+      if (!existingId && Object.keys(st.players).length >= MAX_PLAYERS) { err.textContent = 'Το δωμάτιο είναι γεμάτο.'; sfxWrong(); return; }
+      const id = existingId || ('p_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+      if (!existingId) st.players[id] = { id, name, score: 0, lastGain: 0, lastTimeSec: null };
+      me = st.players[id]; saveState(st); sfxJoin(); showView('player');
+    }
+
+    function hostStartAutoGame() {
+      const qs = loadQuestions(); if (!qs.length) return alert('Πρόσθεσε πρώτα ερωτήσεις!');
+      const now = Date.now(), prev = loadState();
+      const players = {}; Object.entries(prev.players).forEach(([k,v]) => players[k] = { ...v, lastGain: 0, lastTimeSec: null });
+      const st = { ...prev, players, currentIndex: 0, autoMode: true, paused: false, phase: 'question', phaseStartedAt: now, questionStartAt: now, answers: {}, buzzerWinnerId: null, fastestInfo: '' };
+      lastTickSec = -1; saveState(st); sfxFirstStart();
+    }
+    function hostTogglePause() { const prev = loadState(); if (!prev.autoMode || prev.phase==='finished' || prev.phase==='lobby') return; const paused = !prev.paused; saveState({ ...prev, paused, phaseStartedAt: paused ? prev.phaseStartedAt : Date.now() }); sfxClick(); }
+    function scoreAndReveal(prev, q) {
+      const now = Date.now(), players = {};
+      Object.entries(prev.players).forEach(([k,v]) => players[k] = { ...v, lastGain: 0, lastTimeSec: null });
+      const answers = {}; Object.entries(prev.answers).forEach(([k,v]) => answers[k] = { ...v });
+      let fastest = null;
+      if (q && q.type === 'mcq') {
+        const qStart = prev.questionStartAt || now;
+        Object.entries(answers).filter(([,a]) => a.optionIndex === q.correctIndex).map(([pid,ans]) => ({pid,ans})).sort((a,b) => a.ans.time - b.ans.time)
+          .forEach(({pid,ans}, rankIdx) => {
+            const player = players[pid]; if (!player || ans.scored) return;
+            const elapsedSec = Math.max(0, Math.min(QUESTION_DURATION, (ans.time - qStart) / 1000));
+            const gain = 100 + Math.round(((QUESTION_DURATION - elapsedSec) / QUESTION_DURATION) * 100) + (rankIdx === 0 ? 15 : 0);
+            player.score += gain; player.lastGain = gain; player.lastTimeSec = Number(elapsedSec.toFixed(2));
+            ans.gain = gain; ans.elapsedSec = player.lastTimeSec; ans.scored = true;
+            if (!fastest) fastest = { name: player.name, sec: player.lastTimeSec, gain };
+          });
+      }
+      sfxCorrect();
+      return { ...prev, players, answers, phase: 'reveal', phaseStartedAt: now, fastestInfo: fastest ? `⚡ Ταχύτερος: ${fastest.name} (${fastest.sec}s • +${fastest.gain})` : '⌛ Κανείς δεν απάντησε σωστά.' };
+    }
+    function hostRevealAnswer() { const st = loadState(), q = loadQuestions()[st.currentIndex]; if (!q || st.phase !== 'question') return; saveState(scoreAndReveal(st, q)); }
+    function startWaitNext(st) { return { ...st, phase: 'wait_next', phaseStartedAt: Date.now(), buzzerWinnerId: null }; }
+    function goToNextQuestion(st, qs) {
+      if (st.currentIndex + 1 >= qs.length) { sfxFanfare(); return { ...st, phase: 'finished', autoMode: false, paused: false, buzzerWinnerId: null }; }
+      const now = Date.now(); lastTickSec = -1; sfxNextQuestionSoft();
+      return { ...st, currentIndex: st.currentIndex + 1, phase: 'question', phaseStartedAt: now, questionStartAt: now, answers: {}, buzzerWinnerId: null, fastestInfo: '' };
+    }
+    function hostNextQuestionManual() { const qs = loadQuestions(), st = loadState(); if (!qs.length) return; saveState((st.phase==='question'||st.phase==='reveal') ? startWaitNext(st) : goToNextQuestion(st,qs)); }
+    function addDemoPlayer() { const prev = loadState(), n = Object.keys(prev.players).length; if (n >= MAX_PLAYERS) return; const id = 'demo_' + Date.now(); saveState({ ...prev, players: { ...prev.players, [id]: { id, name: 'Παίκτης ' + (n+1), score: 0, lastGain: 0, lastTimeSec: null } } }); sfxJoin(); }
+    function awardBuzzer(ok) { const prev = loadState(), pid = prev.buzzerWinnerId; if (!pid || !prev.players[pid]) return; if (!ok) { saveState({ ...prev, buzzerWinnerId: null }); sfxWrong(); return; } const sec = Number(Math.max(0,(Date.now()-(prev.questionStartAt||Date.now()))/1000).toFixed(2)); const players = { ...prev.players, [pid]: { ...prev.players[pid], score: prev.players[pid].score + 120, lastGain: 120, lastTimeSec: sec } }; saveState({ ...prev, players, fastestInfo: `🔔 Πρώτος: ${players[pid].name} (${sec}s • +120)`, phase: 'reveal', phaseStartedAt: Date.now() }); sfxCorrect(); }
+    function submitAnswer(i) { if (!me) return; const prev = loadState(); if (prev.phase!=='question'||prev.answers[me.id]) return; const now = Date.now(); saveState({ ...prev, answers: { ...prev.answers, [me.id]: { optionIndex: i, time: now, elapsedSec: Number(Math.max(0,Math.min(QUESTION_DURATION,(now-(prev.questionStartAt||now))/1000)).toFixed(2)), scored: false } } }); sfxClick(); }
+    function pressBuzzer() { if (!me) return; const prev = loadState(); if (prev.phase!=='question'||prev.buzzerWinnerId) return; saveState({ ...prev, buzzerWinnerId: me.id }); sfxBuzzer(); }
+
+    function tickAutoEngine() {
+      const st = loadState();
+      if (st.phase==='question' && !st.paused && st.phaseStartedAt) {
+        const rem = Math.max(0, Math.ceil(QUESTION_DURATION - (Date.now()-st.phaseStartedAt)/1000));
+        if (rem<=5 && rem>0 && rem!==lastTickSec) { lastTickSec = rem; sfxTick(rem<=2); }
+      }
+      if (activeView() !== 'host' || !st.autoMode || st.paused) return;
+      const qs = loadQuestions(), q = qs[st.currentIndex]; if (!q) return;
+      const el = (Date.now()-st.phaseStartedAt)/1000;
+      if (st.phase==='question' && el>=QUESTION_DURATION) saveState(scoreAndReveal(st,q));
+      else if (st.phase==='reveal' && el>=REVEAL_DURATION) saveState(startWaitNext(st));
+      else if (st.phase==='wait_next' && el>=WAIT_DURATION) saveState(goToNextQuestion(st,qs));
+    }
+
+    function updateTimers(st) {
+      const el = (Date.now()-st.phaseStartedAt)/1000;
+      let txt = '--', pct = 100;
+      if (st.paused) txt = 'ΠΑΥΣΗ';
+      else if (st.phase==='question' && st.phaseStartedAt) { txt = Math.max(0,Math.ceil(QUESTION_DURATION-el))+'s'; pct = Math.max(0,(QUESTION_DURATION-el)/QUESTION_DURATION*100); }
+      else if (st.phase==='reveal' && st.phaseStartedAt) { txt = 'Αποκάλυψη '+Math.max(0,Math.ceil(REVEAL_DURATION-el))+'s'; pct = Math.max(0,(REVEAL_DURATION-el)/REVEAL_DURATION*100); }
+      else if (st.phase==='wait_next' && st.phaseStartedAt) { txt = 'Επόμενη σε '+Math.max(0,Math.ceil(WAIT_DURATION-el))+'s'; pct = Math.max(0,(WAIT_DURATION-el)/WAIT_DURATION*100); }
+      const ht = document.getElementById('hostTimer'); if (ht) ht.textContent = '⏱ ' + txt;
+      const pt = document.getElementById('pTimer'); if (pt) pt.textContent = '⏱ ' + txt;
+      const hb = document.getElementById('hostProgressBar'); if (hb) hb.style.width = pct + '%';
+      const pb = document.getElementById('pProgressBar'); if (pb) pb.style.width = pct + '%';
+    }
+
+    function buildLeaderboardHTML(pList) {
+      if (!pList.length) return '<div class="muted" style="margin-top:8px;">Δεν υπάρχουν παίκτες.</div>';
+      return '<table class="lb-table"><thead><tr><th>#</th><th>Παίκτης</th><th>Τελευταίος</th><th>Σκορ</th></tr></thead><tbody>' +
+        pList.map((p,i)=>`<tr><td>${i===0?'👑':i+1}</td><td><strong>${esc(p.name)}</strong></td><td>${p.lastGain?`+${p.lastGain} (${p.lastTimeSec??'-'}s)`:'—'}</td><td class="score">${p.score}</td></tr>`).join('') + '</tbody></table>';
+    }
+
+    function renderCurrentView() {
+      const st = loadState(), view = activeView();
+      updateTimers(st);
+      const pList = Object.values(st.players).sort((a,b)=>b.score-a.score);
+      const myAns = me ? st.answers[me.id] : null;
+      const sig = `${view}|${lastStateJson}|${me?.id||''}|${myAns?.optionIndex??''}|${loadQuestions().length}`;
+      if (sig === lastRenderSig) return;
+      lastRenderSig = sig;
+
+      if (view === 'home') {
+        document.getElementById('homeRoomTitle').textContent = st.roomTitle || 'Si-Ba Arena';
+        document.getElementById('homeRoomCode').textContent = st.roomCode || 'SIBA';
+        document.getElementById('homeCount').textContent = pList.length + '/' + MAX_PLAYERS;
+        document.getElementById('homeQCount').textContent = loadQuestions().length;
+        const map = { lobby:'Standby', question:'Live', reveal:'Αποκάλυψη', wait_next:'Αναμονή', finished:'Τέλος' };
+        document.getElementById('homePhaseBadge').textContent = 'Κατάσταση: ' + (map[st.phase]||st.phase);
+        document.getElementById('homeStandbyList').innerHTML = pList.length
+          ? pList.map((p,i)=>`<div class="player-card ${i===0&&p.score>0?'top1':''}"><div class="player-meta"><strong>${i+1}. ${esc(p.name)}</strong><span class="standby-pill">${st.phase==='lobby'?'STANDBY':'LIVE'}</span></div><span class="score">${p.score}</span></div>`).join('')
+          : '<div class="muted">Κανείς στη λίστα αναμονής.</div>';
+      } else if (view === 'host') {
+        const qs = loadQuestions(), q = qs[st.currentIndex]||qs[0];
+        document.getElementById('hostRoomTitle').textContent = st.roomTitle || 'Si-Ba Arena';
+        document.getElementById('hostRoomCode').textContent = st.roomCode || 'SIBA';
+        document.getElementById('hostQrCodeLabel').textContent = st.roomCode || 'SIBA';
+        const { url, warnText } = buildInviteUrl(st.roomCode || 'SIBA');
+        document.getElementById('hostUrlWarn').textContent = warnText;
+        document.getElementById('hostInviteUrl').textContent = url;
+        renderRealQR('hostQrHolder', 'host', url);
+        document.getElementById('hostPlayerCount').textContent = pList.length + '/' + MAX_PLAYERS;
+        const banner = document.getElementById('hostSpeedBanner');
+        if ((st.phase==='reveal'||st.phase==='wait_next') && st.fastestInfo) { banner.textContent = st.fastestInfo; banner.classList.remove('hidden'); } else banner.classList.add('hidden');
+        document.getElementById('hostAutoBadge').textContent = st.autoMode ? (st.paused?'Παύση':'Ενεργό') : 'Ανενεργό';
+        document.getElementById('btnTogglePause').textContent = st.paused ? '▶️ Συνέχεια' : '⏸️ Παύση';
+        const optWrap = document.getElementById('hostOptions'); optWrap.innerHTML = '';
+        if (st.phase==='finished') { document.getElementById('hostQMeta').textContent = 'Τέλος'; document.getElementById('hostQText').textContent = pList.length ? `🏁 Νικητής: ${pList[0].name} (${pList[0].score})` : '🏁 Τέλος!'; }
+        else if (q) {
+          const L = ['A','B','C','D'];
+          document.getElementById('hostQMeta').textContent = st.phase==='wait_next' ? `Ερώτηση ${st.currentIndex+1}/${qs.length} • Επόμενη σε λίγο...` : `Ερώτηση ${st.currentIndex+1}/${qs.length}`;
+          document.getElementById('hostQText').textContent = q.question;
+          if (q.type==='mcq') q.options.forEach((opt,i)=>{ const b = document.createElement('button'); b.className = `opt-btn opt-${i}`+(st.phase==='reveal'||st.phase==='wait_next'?(i===q.correctIndex?' correct':' wrong'):''); b.disabled = true; b.innerHTML = `<span class="opt-tag">${L[i]}</span><span>${esc(opt)}</span>`; optWrap.appendChild(b); });
+        }
+        const buzzBox = document.getElementById('hostBuzzerAlert');
+        if (st.buzzerWinnerId && st.players[st.buzzerWinnerId]) { buzzBox.classList.remove('hidden'); document.getElementById('hostWinnerName').textContent = st.players[st.buzzerWinnerId].name; } else buzzBox.classList.add('hidden');
+        document.getElementById('hostPlayers').innerHTML = pList.length
+          ? pList.map((p,i)=>`<div class="player-card ${i===0&&p.score>0?'top1':''}"><div class="player-meta"><strong>${i+1}. ${esc(p.name)}</strong><small>${p.lastTimeSec!=null?`⚡ ${p.lastTimeSec}s (+${p.lastGain||0})`:'Standby'}</small></div><span class="score">${p.score}</span></div>`).join('')
+          : '<div class="muted">Δεν έχουν μπει παίκτες ακόμα.</div>';
+        document.getElementById('hostLiveBoard').innerHTML = buildLeaderboardHTML(pList);
+      } else if (view === 'player') {
+        const qs = loadQuestions(), q = qs[st.currentIndex], p = me && st.players[me.id];
+        if (!p) return;
+        document.getElementById('pNameDisplay').textContent = p.name; document.getElementById('pScoreDisplay').textContent = p.score;
+        const optWrap = document.getElementById('pOptions'), buzzWrap = document.getElementById('pBuzzerWrap'), buzzBtn = document.getElementById('pBuzzerBtn'), fb = document.getElementById('pFeedback');
+        optWrap.innerHTML = ''; fb.textContent = '';
+        document.getElementById('pLiveBoard').innerHTML = buildLeaderboardHTML(pList);
+        if (st.phase==='finished') { document.getElementById('pMeta').textContent = 'Τέλος'; document.getElementById('pQuestionText').textContent = `🏁 Τελικό σκορ: ${p.score}`; buzzWrap.classList.add('hidden'); return; }
+        if (!q || st.phase==='lobby') { document.getElementById('pMeta').textContent = 'Standby...'; document.getElementById('pQuestionText').textContent = 'Είσαι στη λίστα αναμονής.'; buzzWrap.classList.add('hidden'); return; }
+        document.getElementById('pMeta').textContent = `Ερώτηση ${st.currentIndex+1}/${qs.length}`; document.getElementById('pQuestionText').textContent = q.question;
+        if (q.type==='mcq') {
+          buzzWrap.classList.add('hidden'); const L=['A','B','C','D'], revealed = st.phase==='reveal'||st.phase==='wait_next';
+          q.options.forEach((opt,i)=>{ const b = document.createElement('button'); b.className = `opt-btn opt-${i}`+(myAns?.optionIndex===i?' selected':'')+(revealed?(i===q.correctIndex?' correct':' wrong'):''); b.disabled = st.phase!=='question'||Boolean(myAns); b.innerHTML = `<span class="opt-tag">${L[i]}</span><span>${esc(opt)}</span>`; b.onclick = ()=>submitAnswer(i); optWrap.appendChild(b); });
+          if (revealed) fb.textContent = myAns?.optionIndex===q.correctIndex ? `🎉 Σωστή σε ${p.lastTimeSec}s! +${p.lastGain}` : (myAns?'😅 Λάθος':'⌛ Τέλος χρόνου');
+          else if (myAns) fb.textContent = `⚡ Καταχωρήθηκε σε ${myAns.elapsedSec}s!`;
+        } else {
+          buzzWrap.classList.remove('hidden'); buzzBtn.disabled = st.phase!=='question'||Boolean(st.buzzerWinnerId);
+          if (st.buzzerWinnerId) fb.textContent = st.buzzerWinnerId===me.id ? '🔥 Πάτησες πρώτος!' : `🔒 Πάτησε ο/η ${st.players[st.buzzerWinnerId]?.name||'-'}`;
+        }
+      }
+    }
+
+    function toggleManagerOptions() { document.getElementById('mMcqFields').classList.toggle('hidden', document.getElementById('mType').value!=='mcq'); }
+    function addQuestion() {
+      const type = document.getElementById('mType').value, question = document.getElementById('mQuestion').value.trim(); if (!question) return;
+      const qs = loadQuestions();
+      if (type==='mcq') { const options = [0,1,2,3].map(i=>document.getElementById('mOpt'+i).value.trim()); if (options.some(o=>!o)) return alert('Συμπλήρωσε και τις 4 επιλογές.'); qs.push({ type, question, options, correctIndex: parseInt(document.getElementById('mCorrect').value,10) }); }
+      else qs.push({ type, question, options: [], correctIndex: 0 });
+      saveQuestions(qs); document.getElementById('mQuestion').value=''; [0,1,2,3].forEach(i=>document.getElementById('mOpt'+i).value=''); sfxJoin(); renderManager();
+    }
+    function deleteQuestion(i) { const qs = loadQuestions(); qs.splice(i,1); saveQuestions(qs); sfxClick(); renderManager(); }
+    function renderManager() { const qs = loadQuestions(); document.getElementById('mCount').textContent = qs.length; document.getElementById('mList').innerHTML = qs.map((q,i)=>`<div class="q-item"><div class="row" style="justify-content:space-between;"><strong>${i+1}. ${q.type==='mcq'?'MCQ':'Buzzer'}</strong><button class="btn-bad btn-sm" onclick="deleteQuestion(${i})">Διαγραφή</button></div><div style="margin-top:6px;">${esc(q.question)}</div></div>`).join(''); }
+
+    const params = new URLSearchParams(location.search);
+    const paramRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    if (paramRoom) {
+      const st = { ...loadState(), roomCode: paramRoom };
+      saveState(st);
+      document.getElementById('joinRoom').value = paramRoom;
+      if (params.get('join') === '1') showView('join');
+    }
+
+    setInterval(() => { tickAutoEngine(); renderCurrentView(); }, 250);
+    renderCurrentView();
+  </script>
+</body>
+</html>
